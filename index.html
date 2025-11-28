@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#000000">
+    <meta name="description" content="手機端最強的長曝光與堆棧合成工具，支援極限高畫質輸出。">
+    
+    <!-- PWA 設定：讓加入主畫面後感覺像原生 App -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="mobile-web-app-capable" content="yes">
+    
+    <!-- 社群分享設定 -->
+    <meta property="og:title" content="疊圖大師 (Stacking Master)">
+    <meta property="og:description" content="開發者 ANSON 力作 - 手機專用的夜景堆棧神器。">
+    <meta property="og:type" content="website">
+
+    <title>疊圖大師 (極限畫質版)</title>
+    
+    <!-- 桌面端 Favicon (SVG 支援度佳) -->
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3Cstyle%3E.cls-1%7Bfill:%234db6ac;opacity:0.6;%7D.cls-2%7Bfill:%239575cd;opacity:0.6;%7D.cls-3%7Bfill:%23e57373;opacity:0.6;%7D.cls-4%7Bfill:%23ffb74d;opacity:0.6;%7D.cls-5%7Bfill:%23eceff1;%7D.cls-6%7Bfill:%2337474f;%7D.cls-7%7Bfill:%23263238;%7D.cls-8%7Bfill:%23546e7a;opacity:0.5;%7D%3C/style%3E%3C/defs%3E%3Crect class='cls-2' x='86' y='106' width='340' height='300' rx='60'/%3E%3Crect class='cls-3' x='146' y='146' width='320' height='220' rx='50'/%3E%3Crect class='cls-1' x='106' y='66' width='300' height='340' rx='60'/%3E%3Crect class='cls-4' x='126' y='366' width='260' height='80' rx='30'/%3E%3Ccircle class='cls-5' cx='256' cy='256' r='110'/%3E%3Ccircle class='cls-6' cx='256' cy='256' r='85'/%3E%3Ccircle class='cls-7' cx='256' cy='256' r='55'/%3E%3Ccircle class='cls-8' cx='220' cy='210' r='25'/%3E%3C/svg%3E">
+    
+    <!-- iOS/Android 主畫面圖標 (預設佔位符，下方 Script 會自動轉為 PNG) -->
+    <link rel="apple-touch-icon" id="ios-icon" href="">
+    
+    <!-- 自動將 SVG 轉為 PNG 的腳本 (解決 iOS 不顯示圖標問題) -->
+    <script>
+        (function() {
+            // 您的圖標 SVG 代碼 (URL 編碼)
+            const svgData = "%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3Cstyle%3E.cls-1%7Bfill:%234db6ac;opacity:0.6;%7D.cls-2%7Bfill:%239575cd;opacity:0.6;%7D.cls-3%7Bfill:%23e57373;opacity:0.6;%7D.cls-4%7Bfill:%23ffb74d;opacity:0.6;%7D.cls-5%7Bfill:%23eceff1;%7D.cls-6%7Bfill:%2337474f;%7D.cls-7%7Bfill:%23263238;%7D.cls-8%7Bfill:%23546e7a;opacity:0.5;%7D%3C/style%3E%3C/defs%3E%3Crect x='0' y='0' width='512' height='512' fill='%230a0a0a'/%3E%3Crect class='cls-2' x='86' y='106' width='340' height='300' rx='60'/%3E%3Crect class='cls-3' x='146' y='146' width='320' height='220' rx='50'/%3E%3Crect class='cls-1' x='106' y='66' width='300' height='340' rx='60'/%3E%3Crect class='cls-4' x='126' y='366' width='260' height='80' rx='30'/%3E%3Ccircle class='cls-5' cx='256' cy='256' r='110'/%3E%3Ccircle class='cls-6' cx='256' cy='256' r='85'/%3E%3Ccircle class='cls-7' cx='256' cy='256' r='55'/%3E%3Ccircle class='cls-8' cx='220' cy='210' r='25'/%3E%3C/svg%3E";
+            
+            const img = new Image();
+            img.src = "data:image/svg+xml," + svgData;
+            img.onload = function() {
+                const canvas = document.createElement('canvas');
+                canvas.width = 512;
+                canvas.height = 512;
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(img, 0, 0);
+                // 轉為 PNG Data URI
+                const pngUrl = canvas.toDataURL('image/png');
+                // 更新 iOS 圖標
+                document.getElementById('ios-icon').href = pngUrl;
+            };
+        })();
+    </script>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            background-color: #0a0a0a;
+            color: #e0e0e0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            touch-action: manipulation;
+            /* 防止 iOS 回彈效果 */
+            overscroll-behavior-y: none;
+        }
+        /* 自定義滑塊 */
+        input[type=range] {
+            -webkit-appearance: none;
+            width: 100%;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 20px;
+            width: 20px;
+            border-radius: 50%;
+            background: #e11d48;
+            cursor: pointer;
+            margin-top: -8px;
+            box-shadow: 0 0 5px rgba(0,0,0,0.5);
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 4px;
+            cursor: pointer;
+            background: #404040;
+            border-radius: 2px;
+        }
+        .canvas-container {
+            position: relative;
+            width: 100%;
+            height: 45vh; 
+            min-height: 250px;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: #000;
+            border: 1px solid #333;
+            background-image: radial-gradient(#222 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+        canvas {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            box-shadow: 0 0 30px rgba(225, 29, 72, 0.1);
+        }
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.92);
+            backdrop-filter: blur(8px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            z-index: 50;
+        }
+        .spinner {
+            border: 4px solid #333;
+            border-top: 4px solid #e11d48;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .mode-btn.active {
+            background-color: #be123c;
+            color: white;
+            border-color: #fb7185;
+            box-shadow: 0 0 15px rgba(225, 29, 72, 0.4);
+        }
+        .mode-btn.active span {
+            color: #ffe4e6;
+        }
+        .extreme-tag {
+            background: linear-gradient(90deg, #e11d48, #db2777);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 800;
+        }
+        .logo-hover:hover {
+            transform: scale(1.1) rotate(5deg);
+        }
+    </style>
+</head>
+<body class="flex flex-col h-screen overflow-hidden">
+
+    <!-- 頂部置中署名 -->
+    <div class="bg-black py-1.5 text-center border-b border-gray-900 z-20 shrink-0">
+        <p class="text-[10px] text-gray-600 font-medium tracking-[0.2em] uppercase">
+            開發者 ANSON
+        </p>
+    </div>
+
+    <!-- 標題欄 -->
+    <header class="p-4 bg-black/80 backdrop-blur-md border-b border-gray-800 flex justify-between items-center shrink-0 z-10">
+        <div class="flex items-center gap-3">
+            <div class="w-9 h-9 transition-transform duration-300 logo-hover">
+                <svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <style>
+                            .cls-1{fill:#4db6ac;opacity:0.6;}
+                            .cls-2{fill:#9575cd;opacity:0.6;}
+                            .cls-3{fill:#e57373;opacity:0.6;}
+                            .cls-4{fill:#ffb74d;opacity:0.6;}
+                            .cls-5{fill:#eceff1;}
+                            .cls-6{fill:#37474f;}
+                            .cls-7{fill:#263238;}
+                            .cls-8{fill:#546e7a;opacity:0.5;}
+                        </style>
+                    </defs>
+                    <rect class="cls-2" x="86" y="106" width="340" height="300" rx="60"/>
+                    <rect class="cls-3" x="146" y="146" width="320" height="220" rx="50"/>
+                    <rect class="cls-1" x="106" y="66" width="300" height="340" rx="60"/>
+                    <rect class="cls-4" x="126" y="366" width="260" height="80" rx="30"/>
+                    <circle class="cls-5" cx="256" cy="256" r="110"/>
+                    <circle class="cls-6" cx="256" cy="256" r="85"/>
+                    <circle class="cls-7" cx="256" cy="256" r="55"/>
+                    <circle class="cls-8" cx="220" cy="210" r="25"/>
+                </svg>
+            </div>
+            <div>
+                <h1 class="text-lg font-bold tracking-wide text-gray-100 leading-none">疊圖大師</h1>
+                <span class="text-[10px] extreme-tag">EXTREME EDITION</span>
+            </div>
+        </div>
+        <button onclick="document.getElementById('fileInput').click()" class="bg-gray-800 hover:bg-gray-700 text-white px-4 py-2 rounded-full text-sm font-medium transition active:scale-95 flex items-center gap-2 border border-gray-700">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-rose-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+            </svg>
+            匯入照片
+        </button>
+        <input type="file" id="fileInput" multiple accept="image/*" class="hidden">
+    </header>
+
+    <!-- 主畫面 -->
+    <main class="flex-1 flex flex-col p-4 gap-4 overflow-y-auto w-full max-w-2xl mx-auto">
+        <div class="canvas-container rounded-xl shadow-2xl relative group">
+            <div id="placeholder-content" class="text-center p-6 transition-opacity duration-300">
+                <div class="text-gray-700 mb-3 w-20 h-20 mx-auto opacity-30">
+                    <svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+                        <circle fill="#333" cx="256" cy="256" r="240" opacity="0.5"/>
+                        <circle fill="#555" cx="256" cy="256" r="110"/>
+                        <circle fill="#222" cx="256" cy="256" r="85"/>
+                    </svg>
+                </div>
+                <p class="text-gray-400 text-sm font-medium">支援 48MP 照片堆疊<br><span class="text-rose-500/80 text-xs">注意：運算量極大，手機可能發熱</span></p>
+            </div>
+            <canvas id="mainCanvas" class="hidden"></canvas>
+            <div id="res-badge" class="absolute bottom-3 right-3 bg-black/70 backdrop-blur text-white text-[10px] px-2 py-1 rounded border border-white/10 hidden font-mono">
+                RES: <span id="res-text">--</span>
+            </div>
+        </div>
+
+        <div id="file-info" class="text-center text-xs text-gray-500 hidden transition-all flex justify-between px-2">
+            <span>已載入 <span id="img-count" class="text-rose-500 font-bold">0</span> 張</span>
+            <span id="memory-warning" class="text-yellow-600 hidden">⚠️ 記憶體用量高</span>
+        </div>
+
+        <div id="controls" class="flex flex-col gap-5 opacity-40 pointer-events-none transition-all duration-500 filter blur-[1px]">
+            <div class="bg-gray-900/60 p-4 rounded-2xl border border-gray-800/50 backdrop-blur-sm">
+                <label class="text-xs text-gray-500 font-bold uppercase tracking-wider mb-3 block flex items-center gap-1">
+                    <span class="w-1 h-3 bg-rose-600 rounded-full inline-block"></span>
+                    選擇演算法
+                </label>
+                <div class="grid grid-cols-3 gap-2">
+                    <button onclick="setMode('mean')" id="btn-mean" class="mode-btn active bg-gray-800 text-xs py-3 rounded-xl transition border border-transparent group">
+                        <span class="text-sm font-bold block mb-1 text-gray-200 group-hover:text-white">平均值</span>
+                        <span class="scale-90 block text-gray-500">降噪</span>
+                    </button>
+                    <button onclick="setMode('max')" id="btn-max" class="mode-btn bg-gray-800 text-xs py-3 rounded-xl transition border border-transparent group">
+                        <span class="text-sm font-bold block mb-1 text-gray-200 group-hover:text-white">最大值</span>
+                        <span class="scale-90 block text-gray-500">車軌</span>
+                    </button>
+                    <button onclick="setMode('median')" id="btn-median" class="mode-btn bg-gray-800 text-xs py-3 rounded-xl transition border border-transparent group">
+                        <span class="text-sm font-bold block mb-1 text-gray-200 group-hover:text-white">中間值</span>
+                        <span class="scale-90 block text-gray-500">去人</span>
+                    </button>
+                </div>
+            </div>
+
+            <button onclick="processStack()" class="w-full bg-gradient-to-r from-rose-700 to-pink-600 hover:from-rose-600 hover:to-pink-500 text-white font-bold py-4 rounded-xl shadow-lg transition transform active:scale-[0.98] flex justify-center items-center gap-2 border border-white/10 relative overflow-hidden group">
+                <span class="absolute inset-0 bg-white/20 translate-y-full group-hover:translate-y-0 transition-transform duration-300"></span>
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                </svg>
+                <span class="relative">極限合成 (High Res)</span>
+            </button>
+
+            <div class="bg-gray-900/60 p-4 rounded-2xl border border-gray-800/50 backdrop-blur-sm">
+                <div class="flex justify-between items-center mb-2">
+                    <label class="text-xs text-gray-400">曝光補償</label>
+                    <span id="brightness-val" class="text-xs font-mono text-rose-400">0</span>
+                </div>
+                <input type="range" id="brightness" min="-100" max="100" value="0" oninput="applyAdjustments()">
+                
+                <div class="flex justify-between items-center mb-2 mt-4">
+                    <label class="text-xs text-gray-400">對比度</label>
+                    <span id="contrast-val" class="text-xs font-mono text-rose-400">0</span>
+                </div>
+                <input type="range" id="contrast" min="-100" max="100" value="0" oninput="applyAdjustments()">
+            </div>
+
+            <button id="download-btn" onclick="downloadImage()" class="hidden w-full bg-gray-100 text-gray-900 font-bold py-4 rounded-xl shadow-[0_0_20px_rgba(255,255,255,0.2)] mb-4 animate-pulse">
+                下載原始解析度圖片
+            </button>
+        </div>
+
+        <footer class="mt-4 pb-2 text-center">
+            <p class="text-[10px] text-gray-700 font-medium tracking-widest border-t border-gray-900 pt-4">
+                開發者 ANSON
+            </p>
+        </footer>
+    </main>
+
+    <div id="loading" class="loading-overlay">
+        <div class="spinner mb-6"></div>
+        <h3 class="text-2xl font-black text-white italic tracking-tighter mb-1">RENDERING</h3>
+        <p id="loading-text" class="text-rose-400 text-sm font-mono">分配大量記憶體中...</p>
+        <p class="text-gray-500 text-xs mt-4">請勿關閉視窗</p>
+    </div>
+
+    <script>
+        let imagesData = []; 
+        let processedData = null;
+        let originalWidth = 0;
+        let originalHeight = 0;
+        let currentMode = 'mean';
+        const canvas = document.getElementById('mainCanvas');
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+        const controls = document.getElementById('controls');
+        const SAFE_PIXEL_LIMIT = 26000000; 
+
+        document.getElementById('fileInput').addEventListener('change', async function(e) {
+            const files = Array.from(e.target.files);
+            if (files.length === 0) return;
+
+            showLoading(true, '正在進行高像素解碼...');
+            imagesData = []; 
+            processedData = null;
+            document.getElementById('img-count').innerText = files.length;
+            document.getElementById('file-info').classList.remove('hidden');
+            document.getElementById('placeholder-content').style.display = 'none';
+            document.getElementById('mainCanvas').classList.remove('hidden');
+            document.getElementById('download-btn').classList.add('hidden');
+            document.getElementById('res-badge').classList.add('hidden');
+            
+            if (window.gc) window.gc(); 
+
+            try {
+                const firstImg = await loadImage(files[0]);
+                let targetWidth = firstImg.width;
+                let targetHeight = firstImg.height;
+                let totalPixels = targetWidth * targetHeight;
+
+                if (totalPixels > SAFE_PIXEL_LIMIT) {
+                    const scale = Math.sqrt(SAFE_PIXEL_LIMIT / totalPixels);
+                    targetWidth = Math.floor(targetWidth * scale);
+                    targetHeight = Math.floor(targetHeight * scale);
+                    document.getElementById('memory-warning').classList.remove('hidden');
+                    document.getElementById('memory-warning').innerText = "⚠️ 畫質已優化以防崩潰";
+                } else {
+                    document.getElementById('memory-warning').classList.add('hidden');
+                }
+
+                originalWidth = targetWidth;
+                originalHeight = targetHeight;
+                canvas.width = targetWidth;
+                canvas.height = targetHeight;
+                
+                document.getElementById('res-text').innerText = `${targetWidth}x${targetHeight}`;
+                document.getElementById('res-badge').classList.remove('hidden');
+
+                const tempCanvas = document.createElement('canvas');
+                tempCanvas.width = targetWidth;
+                tempCanvas.height = targetHeight;
+                const tempCtx = tempCanvas.getContext('2d', { willReadFrequently: true });
+
+                for (let i = 0; i < files.length; i++) {
+                    showLoading(true, `載入影像 ${i+1}/${files.length}`);
+                    let img = i === 0 ? firstImg : await loadImage(files[i]);
+                    tempCtx.clearRect(0, 0, targetWidth, targetHeight);
+                    tempCtx.drawImage(img, 0, 0, targetWidth, targetHeight);
+                    imagesData.push(tempCtx.getImageData(0, 0, targetWidth, targetHeight));
+                    img = null; 
+                }
+
+                ctx.putImageData(imagesData[0], 0, 0);
+                controls.classList.remove('opacity-40', 'pointer-events-none', 'blur-[1px]');
+                setMode('mean');
+
+            } catch (err) {
+                alert('您的裝置記憶體不足以處理這些高畫素照片。\n\n建議：\n1. 減少同時匯入的照片數量 (試試 3-5 張)\n2. 關閉手機背景執行的其他 App');
+                imagesData = [];
+            } finally {
+                showLoading(false);
+            }
+        });
+
+        function loadImage(file) {
+            return new Promise((resolve, reject) => {
+                const img = new Image();
+                const url = URL.createObjectURL(file);
+                img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
+                img.onerror = reject;
+                img.src = url;
+            });
+        }
+
+        function setMode(mode) {
+            currentMode = mode;
+            document.querySelectorAll('.mode-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            const activeBtn = document.getElementById('btn-' + mode);
+            activeBtn.classList.add('active');
+        }
+
+        function processStack() {
+            if (imagesData.length === 0) return;
+            showLoading(true, '極限運算中 (CPU 滿載)...');
+
+            setTimeout(() => {
+                try {
+                    const width = originalWidth;
+                    const height = originalHeight;
+                    const imgCount = imagesData.length;
+                    const length = width * height * 4;
+                    const resultImageData = new ImageData(width, height);
+                    const data = resultImageData.data;
+                    let rArr = new Uint8Array(imgCount);
+                    let gArr = new Uint8Array(imgCount);
+                    let bArr = new Uint8Array(imgCount);
+                    
+                    if (currentMode === 'mean') {
+                        for (let i = 0; i < length; i += 4) {
+                            let rSum = 0, gSum = 0, bSum = 0;
+                            for (let j = 0; j < imgCount; j++) {
+                                rSum += imagesData[j].data[i];
+                                gSum += imagesData[j].data[i+1];
+                                bSum += imagesData[j].data[i+2];
+                            }
+                            data[i] = rSum / imgCount;
+                            data[i+1] = gSum / imgCount;
+                            data[i+2] = bSum / imgCount;
+                            data[i+3] = 255;
+                        }
+                    } else if (currentMode === 'max') {
+                        for (let i = 0; i < length; i += 4) {
+                            let rMax = 0, gMax = 0, bMax = 0;
+                            for (let j = 0; j < imgCount; j++) {
+                                if (imagesData[j].data[i] > rMax) rMax = imagesData[j].data[i];
+                                if (imagesData[j].data[i+1] > gMax) gMax = imagesData[j].data[i+1];
+                                if (imagesData[j].data[i+2] > bMax) bMax = imagesData[j].data[i+2];
+                            }
+                            data[i] = rMax;
+                            data[i+1] = gMax;
+                            data[i+2] = bMax;
+                            data[i+3] = 255;
+                        }
+                    } else if (currentMode === 'median') {
+                        const mid = Math.floor(imgCount / 2);
+                        for (let i = 0; i < length; i += 4) {
+                            for (let j = 0; j < imgCount; j++) {
+                                rArr[j] = imagesData[j].data[i];
+                                gArr[j] = imagesData[j].data[i+1];
+                                bArr[j] = imagesData[j].data[i+2];
+                            }
+                            rArr.sort();
+                            gArr.sort();
+                            bArr.sort();
+                            data[i] = rArr[mid];
+                            data[i+1] = gArr[mid];
+                            data[i+2] = bArr[mid];
+                            data[i+3] = 255;
+                        }
+                    }
+
+                    processedData = resultImageData;
+                    applyAdjustments();
+                    document.getElementById('download-btn').classList.remove('hidden');
+
+                } catch (e) {
+                    alert("記憶體溢出！\n48MP 堆棧對手機負擔極大，請減少照片張數。");
+                } finally {
+                    showLoading(false);
+                }
+            }, 150);
+        }
+
+        function applyAdjustments() {
+            if (!processedData) return;
+            const brightness = parseInt(document.getElementById('brightness').value);
+            const contrast = parseInt(document.getElementById('contrast').value);
+            document.getElementById('brightness-val').innerText = brightness > 0 ? '+' + brightness : brightness;
+            document.getElementById('contrast-val').innerText = contrast > 0 ? '+' + contrast : contrast;
+
+            const output = ctx.createImageData(originalWidth, originalHeight);
+            const dst = output.data;
+            const src = processedData.data;
+            const factor = (259 * (contrast + 255)) / (255 * (259 - contrast));
+
+            for (let i = 0; i < src.length; i += 4) {
+                let r = factor * (src[i] + brightness - 128) + 128;
+                let g = factor * (src[i+1] + brightness - 128) + 128;
+                let b = factor * (src[i+2] + brightness - 128) + 128;
+                dst[i] = (r < 0) ? 0 : (r > 255) ? 255 : r;
+                dst[i+1] = (g < 0) ? 0 : (g > 255) ? 255 : g;
+                dst[i+2] = (b < 0) ? 0 : (b > 255) ? 255 : b;
+                dst[i+3] = 255;
+            }
+            ctx.putImageData(output, 0, 0);
+        }
+
+        function downloadImage() {
+            showLoading(true, "正在編碼高畫質 PNG...");
+            setTimeout(() => {
+                const link = document.createElement('a');
+                link.download = `StackMaster_Extreme_${new Date().getTime()}.png`;
+                link.href = canvas.toDataURL('image/png', 1.0);
+                link.click();
+                showLoading(false);
+            }, 100);
+        }
+
+        function showLoading(show, text) {
+            const el = document.getElementById('loading');
+            if (show) {
+                el.style.display = 'flex';
+                if(text) document.getElementById('loading-text').innerText = text;
+            } else {
+                el.style.display = 'none';
+            }
+        }
+    </script>
+</body>
+</html>
